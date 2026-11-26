@@ -926,6 +926,13 @@ sniff:
   rewriteDomain: true
   tcpPorts: all
   udpPorts: all
+quic:
+  initStreamReceiveWindow: 16777216
+  maxStreamReceiveWindow: 33554432
+  initConnReceiveWindow: 33554432
+  maxConnReceiveWindow: 67108864
+  maxIdleTimeout: 60s
+  disablePathMTUDiscovery: false
 EOF
     echo -e "${green}BXtest 配置文件生成完成,正在重新启动服务${plain}"
     bxtest restart

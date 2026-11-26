@@ -2523,6 +2523,13 @@ sniff:
   rewriteDomain: true
   tcpPorts: all
   udpPorts: all
+quic:
+  initStreamReceiveWindow: 16777216
+  maxStreamReceiveWindow: 33554432
+  initConnReceiveWindow: 33554432
+  maxConnReceiveWindow: 67108864
+  maxIdleTimeout: 60s
+  disablePathMTUDiscovery: false
 EOF
     echo -e "${green}BXtest 配置文件生成完成，正在重新启动 BXtest 服务${plain}"
     restart 0
@@ -2582,6 +2589,15 @@ acl_block = [
     "acl:",
     "  inline:",
     f"    - {acl_rule}",
+]
+quic_block = [
+    "quic:",
+    "  initStreamReceiveWindow: 16777216",
+    "  maxStreamReceiveWindow: 33554432",
+    "  initConnReceiveWindow: 33554432",
+    "  maxConnReceiveWindow: 67108864",
+    "  maxIdleTimeout: 60s",
+    "  disablePathMTUDiscovery: false",
 ]
 
 
@@ -2682,9 +2698,20 @@ def ensure_sniff_rewrite(items):
     return items[:start + 1] + ["  rewriteDomain: true"] + items[start + 1:]
 
 
+def ensure_quic_window(items):
+    if top_level_key_range(items, "quic"):
+        return items
+    updated = items[:]
+    if updated and updated[-1].strip():
+        updated.append("")
+    updated.extend(quic_block)
+    return updated
+
+
 lines = ensure_udp_redundancy(lines)
 lines = ensure_quic_acl(lines)
 lines = ensure_sniff_rewrite(lines)
+lines = ensure_quic_window(lines)
 path.write_text("\n".join(lines) + "\n")
 PY
     then
